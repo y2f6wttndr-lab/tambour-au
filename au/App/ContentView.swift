@@ -7,7 +7,9 @@ private func hardwareModel() -> String {
     guard sysctlbyname("hw.machine", nil, &size, nil, 0) == 0, size > 0 else { return "inconnu" }
     var machine = [CChar](repeating: 0, count: size)
     guard sysctlbyname("hw.machine", &machine, &size, nil, 0) == 0 else { return "inconnu" }
-    return String(cString: machine)
+    return machine.withUnsafeBufferPointer { buffer in
+        String(cString: buffer.baseAddress!)
+    }
 }
 
 struct ContentView: View {
@@ -62,7 +64,10 @@ struct ContentView: View {
     private func lancer() {
         enCours = true
         resultat = "Mesure en cours…"
-        DispatchQueue.global(qos: .userInitiated).async {
+        // Laisse SwiftUI afficher l'état « en cours » avant le calcul. Le
+        // benchmark reste sur le fil principal et ne touche jamais au rendu
+        // audio d'une AU ; il peut bloquer l'interface quelques secondes.
+        DispatchQueue.main.async {
             let cString = tambour_phase0_benchmark_json()
             let json = String(cString: cString)
             let device = UIDevice.current
@@ -70,10 +75,8 @@ struct ContentView: View {
             let entete = "appareil=\(hardwareModel()) modele=\(device.model) ios=\(device.systemVersion) " +
                 "coeurs=\(info.activeProcessorCount) memoire=\(info.physicalMemory) octets"
             let texte = entete + "\n" + json
-            DispatchQueue.main.async {
-                resultat = texte
-                enCours = false
-            }
+            resultat = texte
+            enCours = false
         }
     }
 }

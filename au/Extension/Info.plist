@@ -29,6 +29,8 @@
 				<dict>
 					<key>description</key>
 					<string>Sinus d’essai 440 Hz</string>
+					<key>factoryFunction</key>
+					<string>AudioUnitFactory</string>
 					<key>manufacturer</key>
 					<string>TMBR</string>
 					<key>name</key>
