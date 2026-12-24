@@ -1,6 +1,6 @@
 # Phase 0 — chiffrage détaillé proposé
 
-**Chiffrage préliminaire, à confronter aux résultats CI et iPad.**
+**Chiffrage préliminaire, à confronter aux essais restants et à l’iPad 7 cible.**
 Unité : jour-ingénieur (8 h), un développeur senior à temps plein.
 
 ## Hypothèses
@@ -51,7 +51,8 @@ engagement calendaire.
   et l’écoute ne remplacent pas une égalité numérique pour le DSP déterministe.
 - **Optimisation après mesures.** Si la cible de 30 % n’est pas atteinte, il
   faut prévoir un lot d’optimisation distinct (vDSP/NEON, voix inactives,
-  cache). Il n’est pas inclus dans la fourchette faute de mesure iPad.
+  cache). Il n’est pas inclus dans la fourchette faute de mesure sur la cible
+  iPad 7 (une mesure iPad 8 existe).
 - **Dépendances externes.** Compte Apple, GitHub, iPad, retour d’écoute et
   examen de licence ne sont pas des jours-ingénieur. Un refus ou un retard sur
   la licence n’empêche pas les essais privés mais bloque une diffusion.

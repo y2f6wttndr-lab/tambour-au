@@ -1,8 +1,8 @@
 # TAMBOUR → AUv3 — rapport de phase 0
 
-**État : EN COURS — CI Linux et macOS vertes, IPA non signé produit.
-La validation Sideloadly/AUM et les mesures iPad restent à faire avant la
-décision de passage en phase 1.**
+**État : EN COURS — CI Linux et macOS vertes, IPA installé et benchmark
+exécuté sur un iPad 8 (`iPad11,6`). La présence dans AUM et l’écoute du sinus
+restent à confirmer avant la décision de passage en phase 1.**
 
 Référence : commit `c054e6a1c1bdc4419f8f45d66a6e67fcfb5d166e`.  
 Date de ce relevé : 25 décembre 2026.
@@ -64,17 +64,28 @@ Date de ce relevé : 25 décembre 2026.
   `Info.plist` compilés portent les bundle IDs
   `com.y2f6wttndr.tambour.dev` et `...dev.extension`, et l’extension déclare
   `TMBR` / `tsin` / `aumu`, `com.apple.AudioUnit`, `AudioUnitFactory`.
-- **À compléter :** signature Sideloadly, présence dans AUM, écoute du sinus,
-  modèle d’iPad et version d’iOS. Une copie de l’IPA est dans
+- L’installation a abouti : l’application s’est ouverte et le benchmark a été
+  exécuté sur iPad 8 sous iPadOS 26.7.4. **À compléter :** présence dans AUM,
+  écoute du sinus et format 0 entrée / 2 sorties. Une copie de l’IPA est dans
   `AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa`.
 
 ### 1.4 Essai B
 
-- **À compléter :** résultat du benchmark sur iPad 7 (ou l’iPad disponible),
-  mémoire, version d’iOS, charge extrapolée à 8 pistes FM et coût du rendu
-  batterie. Le résultat doit être copié depuis l’application conteneur.
+- **Mesure obtenue sur iPad 8 (`iPad11,6`)**, iPadOS 26.7.4, 6 cœurs,
+  3 095 265 280 octets de mémoire. Détail et sortie brute dans
+  [`MESURES-IPAD-2026-12-25.md`](MESURES-IPAD-2026-12-25.md).
+  - FM par défaut, note tenue, 48 kHz : **8,1653 ms par seconde d’audio**,
+    0,817 % d’un cœur par piste, **6,532 % pour 8 pistes extrapolées**.
+  - Batterie `fold` : **5,5819 ms** pour générer 0,845958 s, soit 151,55 fois
+    le temps réel à la génération.
+  - Les sommes de contrôle sont identiques à celles du poste et de la CI.
+- **Limites :** ce n’est pas l’iPad 7 cible. Le test mesure une voix FM et un
+  rendu de batterie, pas huit pistes avec leur graphe, leurs effets, leur
+  polyphonie ni le séquenceur. Il ne démontre pas la tenue mémoire ni les
+  craquements.
 - Critère de passage : les deux essais réussissent, puis validation du porteur
-  du projet. En l’état, la porte n’est pas franchie.
+  du projet. En l’état, l’essai B a une mesure exploitable sur iPad 8 ;
+  l’essai A dans AUM reste à confirmer.
 
 ## 2. Risques principaux confirmés par l’audit
 
@@ -105,23 +116,26 @@ Le chiffrage détaillé est dans [`CHIFFRAGE.md`](CHIFFRAGE.md). L’audit condu
 phases 0 à 6, hors interface (le plan initial donnait 71–110 jours). Les hausses
 viennent surtout du socle commun et du cache batterie (phase 2), des
 remplacements de nœuds Web Audio (phase 3) et de l’extraction de l’automation
-depuis l’interface (phase 4). La fourchette reste à confronter aux résultats CI
-et iPad et ne comprend pas un lot d’optimisation supplémentaire si la cible de
-charge n’est pas atteinte du premier coup.
+depuis l’interface (phase 4). La fourchette reste un ordre de grandeur et ne
+comprend pas un lot d’optimisation supplémentaire si la cible de charge n’est
+pas atteinte du premier coup. La mesure sur iPad 8 (6,532 % extrapolés) ne
+remet pas en cause le chiffrage, mais l’iPad 7 cible n’est pas mesuré.
 
 ## 4. Décisions demandées pour clore la phase 0
 
 - Résultat de l’essai A dans AUM et de l’installation Sideloadly.
-- Mesures de l’essai B sur l’iPad de référence.
+- Mesures complémentaires sur l’iPad 7 cible si un tel appareil est disponible
+  (la mesure actuelle porte sur un iPad 8).
 - Validation ou ajustement des choix par défaut : module échantillons en v1.1,
   sorties séparées hors v1, licence GPL-3.0 maintenue, nom/identifiant
   définitifs laissés ouverts jusqu’à la phase 5.
 
 ## 5. Conclusion
 
-**En attente de l’iPad et d’AUM.** Les preuves locales et la CI établissent la
-faisabilité du socle, la possibilité d’un portage exact des deux briques
-choisies et la production d’un paquet iOS compilé. Elles ne remplacent ni
-l’installation Sideloadly, ni la découverte AUM, ni la mesure de charge sur
-appareil. Ne pas commencer le portage en masse avant le rapport complété et le
-feu vert suivant.
+**En attente de la confirmation AUM.** Les preuves locales, la CI et le
+benchmark iPad 8 établissent la faisabilité du socle, la possibilité d’un
+portage exact des deux briques choisies, la production d’un paquet iOS compilé
+et une première mesure de charge sur appareil. Il reste à confirmer que
+l’extension est bien découverte par AUM et que le sinus 440 Hz y est audible ;
+la cible iPad 7 n’est pas mesurée. Ne pas commencer le portage en masse avant
+le rapport final et le feu vert suivant.
