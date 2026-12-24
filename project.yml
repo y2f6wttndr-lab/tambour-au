@@ -51,6 +51,10 @@ targets:
     platform: iOS
     sources:
       - path: au/Extension
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: Foundation.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.y2f6wttndr.tambour.dev.extension

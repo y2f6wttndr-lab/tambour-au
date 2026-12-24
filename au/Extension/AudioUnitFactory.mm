@@ -13,4 +13,9 @@
   return [[TambourSineAudioUnit alloc] initWithComponentDescription:desc options:0 error:error];
 }
 
+// Requis par NSExtensionRequestHandling, hérité par AUAudioUnitFactory.
+// Une AU audio n'utilise pas ce point d'entrée de requête d'extension.
+- (void)beginRequestWithExtensionContext:(NSExtensionContext *)context {
+}
+
 @end
