@@ -99,8 +99,23 @@ function renderSynth(kind = 'fm', opts = {}) {
     for (const [k, v] of Object.entries(opts.params)) params[k] = v;
   }
   const { wk, procs } = createWorklet(seed, sr);
-  const P = new procs['tb-synth']({ processorOptions: { kind, params } });
-  P.port.onmessage({ data: { y: 'on', n: note, v: velocity } });
+  // Sans opts.events, comportement historique de la phase 0 : une note tenue
+  // à t=0. Avec opts.events, chaque événement porte `at` en secondes et est
+  // placé à l'échantillon près par le processeur tb-synth (on/off, changements).
+  let events;
+  if (opts.events) {
+    events = opts.events.map((e) => {
+      const m = Object.assign({}, e);
+      if (m.at != null) {
+        m.t = m.at;
+        delete m.at;
+      }
+      return m;
+    });
+  } else {
+    events = [{ t: 0, y: 'on', n: note, v: velocity }];
+  }
+  const P = new procs['tb-synth']({ processorOptions: { kind, params, events } });
 
   const total = Math.ceil(seconds * sr);
   const Lout = new Float32Array(total);
@@ -120,7 +135,48 @@ function renderSynth(kind = 'fm', opts = {}) {
     Rout.set(R.subarray(0, n), written);
     written += n;
   }
-  return { left: Lout, right: Rout, sampleRate: sr, seconds, seed };
+  return { left: Lout, right: Rout, sampleRate: sr, seconds, seed, params, kind };
+}
+
+/* Construit les paramètres d'un preset nommé de la référence.
+ * Les presets FM et NAPPE sont dans STY.FPRE / STY.NPRE sous {p, root}.
+ * Les presets ANIMAL et VOIX sont des surcharges directes (avec root éventuel).
+ * Les modules ont leur table presets dans TB_MODULES[kind].
+ */
+function getSynthPreset(kind, name) {
+  const { app, reglages } = defaults();
+  const base = JSON.parse(JSON.stringify(Object.assign({}, reglages('fm'), reglages(kind))));
+  let preset = null;
+  let root = null;
+  const q = JSON.stringify(name);
+  if (kind === 'fm' || kind === 'nappe') {
+    const table = kind === 'fm' ? 'STY.FPRE' : 'STY.NPRE';
+    const entry = vm.runInContext(`${table}[${q}]`, app);
+    if (!entry) throw new Error(`Preset ${kind}/${name} inconnu`);
+    preset = entry.p;
+    if (entry.root != null) root = entry.root;
+  } else if (kind === 'animal') {
+    const entry = vm.runInContext(`STY.APRE[${q}]`, app);
+    if (!entry) throw new Error(`Preset ${kind}/${name} inconnu`);
+    preset = Object.assign({}, entry);
+    if (preset.root != null) {
+      root = preset.root;
+      delete preset.root;
+    }
+  } else if (kind === 'voix') {
+    const entry = vm.runInContext(`STY.VPRE[${q}]`, app);
+    if (!entry) throw new Error(`Preset ${kind}/${name} inconnu`);
+    preset = entry;
+  } else {
+    const entry = vm.runInContext(
+      `TB_MODULES[${JSON.stringify(kind)}] && TB_MODULES[${JSON.stringify(kind)}].presets && TB_MODULES[${JSON.stringify(kind)}].presets[${q}]`,
+      app
+    );
+    if (!entry) throw new Error(`Preset ${kind}/${name} inconnu`);
+    preset = entry;
+  }
+  Object.assign(base, JSON.parse(JSON.stringify(preset)));
+  return { params: base, root };
 }
 
 function createDrum(seed = 1) {
@@ -208,6 +264,151 @@ function interleave(left, right) {
   return out;
 }
 
+/* Signal d'entrée déterministe des effets seuls : deux tonalités stéréo,
+ * un souffle léger et des impulsions courtes, présents pendant 1,28 s, puis
+ * 1,28 s de silence pour laisser sortir les queues (réverbe, délais). */
+function makePfxInput(sr = SR_DEFAULT, seconds = 2.56, seed = 1) {
+  const left = new Float32Array(Math.round(seconds * sr));
+  const right = new Float32Array(Math.round(seconds * sr));
+  const M = seededMath(seed);
+  const active = 1.28;
+  const clicks = [0.25, 0.5, 0.75, 1.0];
+  for (let i = 0; i < left.length; ++i) {
+    const t = i / sr;
+    if (t >= active) continue;
+    const env = Math.min(1, t / 0.004) * Math.min(1, (active - t) / 0.04);
+    let l = 0.18 * Math.sin(2 * Math.PI * 220 * t) + 0.08 * Math.sin(2 * Math.PI * 1760 * t);
+    let r = 0.18 * Math.sin(2 * Math.PI * 330 * t) + 0.08 * Math.sin(2 * Math.PI * 1320 * t);
+    const n = (M.random() * 2 - 1) * 0.05;
+    l = env * (l + n);
+    r = env * (r + n);
+    for (const tc of clicks) {
+      const dt = t - tc;
+      if (dt >= 0 && dt < 0.012) {
+        const c = 0.35 * Math.exp(-dt / 0.002);
+        l += c;
+        r -= c;
+      }
+    }
+    left[i] = l;
+    right[i] = r;
+  }
+  return { left, right };
+}
+
+/* Rend un seul emplacement d'effet de jeu (tb-pfx) sur le signal d'entrée
+ * ci-dessus. Par défaut : x = 0,8 pour tous les emplacements, ef x seul actif,
+ * BPM 120 et réglages humains par défaut. Le RNG du worklet est remis à la
+ * graine 1 avant chaque rendu, car la dérive HUMAIN utilise Math.random(). */
+function renderPfx(index, opts = {}) {
+  if (!Number.isInteger(index) || index < 0 || index >= 18)
+    throw new Error('Index d’effet invalide : ' + index);
+  const sr = opts.sr || SR_DEFAULT;
+  const seed = opts.seed == null ? 1 : opts.seed;
+  const seconds = opts.seconds == null ? 2.56 : opts.seconds;
+  const input = opts.input || makePfxInput(sr, seconds, opts.inputSeed == null ? 1 : opts.inputSeed);
+  if (input.left.length !== Math.round(seconds * sr)) throw new Error('Longueur d’entrée inattendue');
+  const on = new Array(18).fill(0);
+  on[index] = 1;
+  const x = new Array(18).fill(opts.x == null ? 0.8 : opts.x);
+  if (opts.xs) for (let k = 0; k < 18; ++k) if (opts.xs[k] != null) x[k] = opts.xs[k];
+  const cf = Object.assign({ mix: 0.8, att: 0.35, hum: 0.5, sw: 1, shuf: 0 }, opts.cf || {});
+  const { wk, procs } = createWorklet(seed, sr);
+  const P = new procs['tb-pfx']({
+    processorOptions: { bpm: opts.bpm || 120, t0: 0, run: 1, on, x, cf },
+  });
+  const total = input.left.length;
+  const outL = new Float32Array(total);
+  const outR = new Float32Array(total);
+  for (let frame = 0; frame < total; frame += 128) {
+    wk.currentTime = frame / sr;
+    wk.currentFrame = frame;
+    const inL = input.left.subarray(frame, frame + 128);
+    const inR = input.right.subarray(frame, frame + 128);
+    const L = new Float32Array(128);
+    const R = new Float32Array(128);
+    P.process([[inL, inR]], [[L, R]]);
+    const n = Math.min(128, total - frame);
+    outL.set(L.subarray(0, n), frame);
+    outR.set(R.subarray(0, n), frame);
+  }
+  return { left: outL, right: outR, sampleRate: sr, seed, seconds, index, input };
+}
+
+function runEffectProcessor(name, makeProcessor, invoke, opts = {}) {
+  const sr = opts.sr || SR_DEFAULT;
+  const seed = opts.seed == null ? 1 : opts.seed;
+  const seconds = opts.seconds == null ? 2.56 : opts.seconds;
+  const input = opts.input || makePfxInput(sr, seconds, opts.inputSeed == null ? 1 : opts.inputSeed);
+  const total = input.left.length;
+  const { wk, procs } = createWorklet(seed, sr);
+  const P = makeProcessor(procs[name]);
+  const outL = new Float32Array(total);
+  const outR = new Float32Array(total);
+  for (let frame = 0; frame < total; frame += 128) {
+    wk.currentTime = frame / sr;
+    wk.currentFrame = frame;
+    const inL = input.left.subarray(frame, frame + 128);
+    const inR = input.right.subarray(frame, frame + 128);
+    const L = new Float32Array(128);
+    const R = new Float32Array(128);
+    invoke(P, inL, inR, L, R, wk);
+    const n = Math.min(128, total - frame);
+    outL.set(L.subarray(0, n), frame);
+    outR.set(R.subarray(0, n), frame);
+  }
+  return { left: outL, right: outR, sampleRate: sr, seed, seconds, input };
+}
+
+/* Compresseur/limiteur tb-dyn, réglages non neutres, k-rate. */
+function renderDyn(opts = {}) {
+  const params = Object.assign(
+    { threshold: -18, knee: 6, ratio: 4, attack: 0.005, release: 0.2, autoMakeup: 1 },
+    opts.params || {}
+  );
+  const P = (cls) => {
+    const p = new cls({ processorOptions: { clip: !!opts.clip } });
+    const arrays = {};
+    for (const k of Object.keys(params)) arrays[k] = new Float32Array([params[k]]);
+    const orig = p.process.bind(p);
+    p.process = (ins, outs) => orig(ins, outs, arrays);
+    return p;
+  };
+  const r = runEffectProcessor('tb-dyn', P,
+    (p, inL, inR, L, R) => p.process([[inL, inR]], [[L, R]]), opts);
+  r.params = params;
+  return r;
+}
+
+/* Insert de piste tb-ins avec EQ, filtre+LFO, grain, drive, compresseur et
+ * sortie tous non neutres. Le temps de référence du LFO est 0. */
+function renderIns(opts = {}) {
+  const params = Object.assign({
+    lo: 0.25, mid: 0.2, mf: 0.5, hi: 0.2, flt: -0.35, res: 0.5, lfr: 0.5,
+    lfd: 0.3, bits: 0.35, sr: 0.35, drv: 0.35, cmp: 0.45, crel: 0.35, out: 0.5,
+  }, opts.params || {});
+  const P = (cls) => new cls({ processorOptions: { p: params, bpm: 120, t0: 0 } });
+  const r = runEffectProcessor('tb-ins', P,
+    (p, inL, inR, L, R) => p.process([[inL, inR]], [[L, R]]), opts);
+  r.params = params;
+  return r;
+}
+
+/* Mastering tb-mst actif, réglages d'un préréglage intermédiaire explicite. */
+function renderMst(opts = {}) {
+  const params = Object.assign({
+    on: 1, tB: [1, -1, 0, -5], auto: 0.5, rng: 4, st: [0, 1.5, 0, -4],
+    thr: -14, ra: 3, at: 0.02, rl: 0.2, kn: 6, cmix: 0.7, schp: 90,
+    drv: 0.2, smix: 0.5, wid: 1.1, mono: 120, monoA: 0.8, lu: -13, ag: 1,
+    ceil: -1, lrl: 0.08,
+  }, opts.params || {});
+  const P = (cls) => new cls({ processorOptions: { p: params } });
+  const r = runEffectProcessor('tb-mst', P,
+    (p, inL, inR, L, R) => p.process([[inL, inR]], [[L, R]]), opts);
+  r.params = params;
+  return r;
+}
+
 module.exports = {
   ROOT,
   SR_DEFAULT,
@@ -216,8 +417,14 @@ module.exports = {
   defaults,
   createWorklet,
   renderSynth,
+  getSynthPreset,
   createDrum,
   renderDrum,
   compare,
   interleave,
+  makePfxInput,
+  renderPfx,
+  renderDyn,
+  renderIns,
+  renderMst,
 };

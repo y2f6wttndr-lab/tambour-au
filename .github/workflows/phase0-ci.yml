@@ -28,6 +28,25 @@ jobs:
           cmp golden/fm-default-48k-seed1.f32 "$RUNNER_TEMP/tambour-reference/fm-default-48k-seed1.f32"
           cmp golden/fold-default-48k-seed1.f32 "$RUNNER_TEMP/tambour-reference/fold-default-48k-seed1.f32"
 
+      - name: Régénérer les références de phase 1 et vérifier le déterminisme
+        shell: bash
+        run: |
+          set -euo pipefail
+          node harness/render-phase1.js "$RUNNER_TEMP/phase1-reference"
+          node harness/compare.js \
+            --golden golden/phase1 \
+            --candidate "$RUNNER_TEMP/phase1-reference" \
+            --mode exact
+
+      - name: Vérifier le comparateur par tiers d’octave sur les goldens
+        shell: bash
+        run: |
+          set -euo pipefail
+          node harness/compare.js \
+            --golden golden/phase1 \
+            --candidate golden/phase1 \
+            --mode spectral
+
       - name: Configurer et compiler le cœur C++17
         run: |
           cmake -S core -B build -DCMAKE_BUILD_TYPE=Release

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TAMBOUR — capture Safari iPad (phase 1)</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #11141a; color: #e9edf2; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 22px 18px 48px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    p { margin: 10px 0; }
+    .note { color: #b8c0cc; font-size: 14px; }
+    button, a.download { display: inline-block; margin: 16px 0 8px; padding: 14px 18px; border: 0; border-radius: 12px; background: #2b73ff; color: white; font-size: 17px; font-weight: 650; text-decoration: none; }
+    button:disabled { opacity: .5; }
+    a.download { display: none; background: #1c9c62; margin-left: 8px; }
+    pre { background: #1a1f29; border-radius: 10px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Menlo, monospace; max-height: 55vh; overflow: auto; }
+    .ok { color: #7de2a6; }
+    .bad { color: #ff9a9a; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>TAMBOUR — capture Safari iPad</h1>
+  <p>Cette page exécute dans <strong>Safari sur l’iPad</strong> les rendus de référence de la phase 1 :
+    les quatre briques à nœuds Web Audio natifs (drive, BBD, réverb, tranche) et le mix complet
+    <code>TA.plan.standard()</code> en <code>OfflineAudioContext</code>.</p>
+  <p class="note">Garde l’onglet au premier plan, l’iPad branché si possible, et ne verrouille pas l’écran.
+    Chaque cas est rendu deux fois pour vérifier sa répétabilité (seuil −80 dBFS ; les références Node
+    déterministes sont, elles, identiques octet pour octet). Aucun son n’est lu à haute voix.
+    Le fichier ZIP produit est à renvoyer sur le PC (AirDrop, iCloud Drive ou Fichiers).</p>
+  <p class="note">Le mix comparé est la variante <b>standard-fm</b> : même graphe et huit pistes actives,
+    sources synthé en FM. Le mix standard d’origine (voix, FM, animal, nappe) est aussi capturé pour
+    l’écoute, mais ses voix aléatoires ne garantissent pas une répétabilité stricte.</p>
+  <button id="run">Lancer la capture</button>
+  <a id="download" class="download">Télécharger le ZIP de capture</a>
+  <pre id="log">Prêt.</pre>
+</main>
+
+<!-- Moteur audio isolé de référence, dans l'ordre de 28-index.js. -->
+<script src="../reference/sources/moteur-audio/00-entete-catalogue.js"></script>
+<script src="../reference/sources/moteur-audio/01-noyau-contrat.js"></script>
+<script src="../reference/interface/outils-communs.js"></script>
+<script src="../reference/sources/moteur-audio/02-noyau-parametres.js"></script>
+<script src="../reference/sources/moteur-audio/03-noyau-contexte.js"></script>
+<script src="../reference/sources/moteur-audio/04-noyau-worklet.js"></script>
+<script src="../reference/sources/moteur-audio/05-noyau-graphe.js"></script>
+<script src="../reference/sources/moteur-audio/06-noyau-analyse.js"></script>
+<script src="../reference/sources/moteur-audio/07-noyau-rendu.js"></script>
+<script src="../reference/sources/moteur-audio/08-traitements-drive.js"></script>
+<script src="../reference/sources/moteur-audio/09-traitements-dyn.js"></script>
+<script src="../reference/sources/moteur-audio/10-traitements-bbd.js"></script>
+<script src="../reference/sources/moteur-audio/11-traitements-reverb.js"></script>
+<script src="../reference/sources/moteur-audio/12-traitements-tranche.js"></script>
+<script src="../reference/sources/moteur-audio/13-traitements-effets-jeu.js"></script>
+<script src="../reference/sources/moteur-audio/14-traitements-mastering.js"></script>
+<script src="../reference/sources/moteur-audio/15-bus-somme.js"></script>
+<script src="../reference/sources/moteur-audio/16-bus-gain.js"></script>
+<script src="../reference/sources/moteur-audio/17-bus-retours.js"></script>
+<script src="../reference/sources/moteur-audio/18-bus-sortie.js"></script>
+<script src="../reference/sources/moteur-audio/19-analyse-vu.js"></script>
+<script src="../reference/sources/moteur-audio/20-sources-reglages.js"></script>
+<script src="../reference/sources/moteur-audio/21-sources-synthe.js"></script>
+<script src="../reference/sources/moteur-audio/22-sources-batterie.js"></script>
+<script src="../reference/sources/moteur-audio/23-sources-echantillons.js"></script>
+<script src="../reference/sources/moteur-audio/24-sources-platine.js"></script>
+<script src="../reference/sources/moteur-audio/25-sources-module.js"></script>
+<script src="../reference/sources/moteur-audio/26-plan-standard.js"></script>
+<script src="../reference/sources/moteur-audio/27-plan-dj.js"></script>
+<script src="../reference/sources/moteur-audio/28-index.js"></script>
+<script src="../reference/moteur/batterie.js"></script>
+<script src="./capture.js"></script>
+</body>
+</html>
