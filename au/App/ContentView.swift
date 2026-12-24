@@ -69,7 +69,12 @@ struct ContentView: View {
         // audio d'une AU ; il peut bloquer l'interface quelques secondes.
         DispatchQueue.main.async {
             let cString = tambour_phase0_benchmark_json()
-            let json = String(cString: cString)
+            let json: String
+            if let cString = cString {
+                json = String(cString: cString)
+            } else {
+                json = "{\"erreur\":\"benchmark indisponible\"}"
+            }
             let device = UIDevice.current
             let info = ProcessInfo.processInfo
             let entete = "appareil=\(hardwareModel()) modele=\(device.model) ios=\(device.systemVersion) " +
