@@ -120,13 +120,13 @@ natifs. Les remplacements à concevoir sont :
 |---|---|---|
 | `GainNode` | Niveaux, envois, retours, master | Lissage 12 ms et ordre de sommation |
 | `StereoPannerNode` | Pan des tranches et sources | Loi de panoramique |
-| `BiquadFilterNode` | Filtres de tranche, BBD, démasonnage, insert | **Q en dB** pour passe-bas/passe-haut ; formules Web Audio |
+| `BiquadFilterNode` | Filtres de tranche, BBD, démasquage, insert | **Q en dB** pour passe-bas/passe-haut ; formules Web Audio |
 | `WaveShaperNode` | Drive et BBD | Suréchantillonnage `2x` dépendant du navigateur ; viser l'écoute |
 | `DelayNode` | BBD, pré-retard de réverb | Lecture d'échantillons fractionnaire, temps lissé |
 | `ConvolverNode` | Réverbe à IR aléatoire, jusqu'à 5,5 s | Normalisation par défaut, convolution partitionnée |
 | `OscillatorNode` | LFO de la BBD | Forme, phase, vitesse |
 
-Le démasonnage (`sources/moteur/30-demarquage.js`) ajoute des cloches EQ par
+Le démasquage (`sources/moteur/30-demarquage.js`) ajoute des cloches EQ par
 bande et par piste **après le panoramique**, ainsi qu'une cloche manuelle. Un
 analyseur par piste mesure toutes les 100 ms sur le fil principal. En v1, il
 faudra définir où cette analyse s'exécute et prouver que le résultat reste

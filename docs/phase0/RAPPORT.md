@@ -18,7 +18,7 @@ Date de ce relevé : 25 décembre 2026.
 - Le worklet assemblé est retenu comme référence unique ; ses fragments
   `sources/worklet/` et les doublons ne sont pas comptés comme cibles.
 - La matrice [`MATRICE-DEPENDANCES.md`](MATRICE-DEPENDANCES.md) couvre les
-  contrats critiques : séquenceur, automation, batterie, démasonnage, BBD,
+  contrats critiques : séquenceur, automation, batterie, démasquage, BBD,
   réverbe, effets de jeu, mastering, paramètres, état et MIDI.
 
 ### 1.2 Référence et transposition limitée
@@ -81,11 +81,14 @@ Date de ce relevé : 25 décembre 2026.
 
 ## 3. Chiffrage à confirmer
 
-Le chiffrage préliminaire du plan (71–110 jours-ingénieur hors interface) est
-conservé à ce stade. L’audit confirme que le volume utile dépasse les seuls
-fichiers DSP et que la phase 4 est très couplée. Je proposerai un chiffrage
-final par phase après les retours CI et iPad, sans modifier les ordres de
-grandeur avant d’avoir vu la compilation Apple et la mesure de charge.
+Le chiffrage détaillé est dans [`CHIFFRAGE.md`](CHIFFRAGE.md). L’audit conduit
+à relever la fourchette préliminaire à **81–123 jours-ingénieur** pour les
+phases 0 à 6, hors interface (le plan initial donnait 71–110 jours). Les hausses
+viennent surtout du socle commun et du cache batterie (phase 2), des
+remplacements de nœuds Web Audio (phase 3) et de l’extraction de l’automation
+depuis l’interface (phase 4). La fourchette reste à confronter aux résultats CI
+et iPad et ne comprend pas un lot d’optimisation supplémentaire si la cible de
+charge n’est pas atteinte du premier coup.
 
 ## 4. Décisions demandées pour clore la phase 0
 
