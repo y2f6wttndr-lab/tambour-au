@@ -58,6 +58,8 @@ int main() {
     float right[frames] = {};
     AUInternalRenderBlock block = unit.internalRenderBlock;
     double maxError = 0.0;
+    float firstLeft[8] = {};
+    float firstRight[8] = {};
 
     for (int blockIndex = 0; blockIndex < 2; ++blockIndex) {
       for (AUAudioFrameCount i = 0; i < frames; ++i) {
@@ -86,6 +88,12 @@ int main() {
         [unit deallocateRenderResources];
         return 5;
       }
+      if (blockIndex == 0) {
+        for (int i = 0; i < 8; ++i) {
+          firstLeft[i] = left[i];
+          firstRight[i] = right[i];
+        }
+      }
 
       for (AUAudioFrameCount i = 0; i < frames; ++i) {
         const double n = static_cast<double>(blockIndex * frames + i);
@@ -103,7 +111,15 @@ int main() {
     [unit deallocateRenderResources];
 
     if (maxError > 1e-5) {
-      std::fprintf(stderr, "SINE_SMOKE_FAIL maxError=%.9g\n", maxError);
+      std::fprintf(stderr, "SINE_SMOKE_FAIL maxError=%.9g\nfirstLeft:", maxError);
+      for (int i = 0; i < 8; ++i) std::fprintf(stderr, " %.8g", firstLeft[i]);
+      std::fprintf(stderr, "\nfirstRight:");
+      for (int i = 0; i < 8; ++i) std::fprintf(stderr, " %.8g", firstRight[i]);
+      std::fprintf(stderr, "\nexpected:");
+      for (int i = 0; i < 8; ++i) {
+        std::fprintf(stderr, " %.8g", 0.1 * std::sin(twoPi * 440.0 * i / 48000.0));
+      }
+      std::fprintf(stderr, "\n");
       return 7;
     }
     std::printf("SINE_SMOKE_OK sampleRate=48000 channels=2 frames=256 frequencyHz=440 amplitude=0.1 maxError=%.9g\n",
