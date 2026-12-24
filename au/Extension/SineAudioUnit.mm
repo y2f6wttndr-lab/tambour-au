@@ -76,18 +76,20 @@ struct SineKernel {
     const double inc = kernel->phaseIncrement;
     double phase = kernel->phase;
     const double twoPi = 2.0 * 3.14159265358979323846;
-    for (UInt32 b = 0; b < outputData->mNumberBuffers; ++b) {
-      AudioBuffer *buffer = &outputData->mBuffers[b];
-      if (buffer->mData == nullptr) continue;
-      float *dst = static_cast<float *>(buffer->mData);
-      const UInt32 channels = buffer->mNumberChannels;
-      if (channels == 0) continue;
-      for (AUAudioFrameCount i = 0; i < frameCount; ++i) {
-        const float sample = static_cast<float>(std::sin(phase) * 0.1);
-        for (UInt32 c = 0; c < channels; ++c) dst[i * channels + c] = sample;
-        phase += inc;
-        if (phase > twoPi) phase -= twoPi;
+    // Une même phase pour tous les canaux du bloc. Le format standard d'AUv3
+    // est non entrelacé (un AudioBuffer par canal) : la phase doit avancer une
+    // fois par trame, pas une fois par tampon.
+    for (AUAudioFrameCount i = 0; i < frameCount; ++i) {
+      const float sample = static_cast<float>(std::sin(phase) * 0.1);
+      for (UInt32 b = 0; b < outputData->mNumberBuffers; ++b) {
+        AudioBuffer *buffer = &outputData->mBuffers[b];
+        if (buffer->mData == nullptr || buffer->mNumberChannels == 0) continue;
+        float *dst = static_cast<float *>(buffer->mData);
+        for (UInt32 c = 0; c < buffer->mNumberChannels; ++c)
+          dst[i * buffer->mNumberChannels + c] = sample;
       }
+      phase += inc;
+      if (phase > twoPi) phase -= twoPi;
     }
     kernel->phase = phase;
     return noErr;
