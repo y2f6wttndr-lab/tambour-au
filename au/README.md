@@ -22,8 +22,8 @@ Le projet Xcode n’est pas versionné : il est généré par XcodeGen depuis
 `macos-15-intel` et publie l’IPA en artéfact.
 
 **État du 25 décembre 2026 :** le workflow
-[51674090252](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51674090252)
-est vert (Linux et macOS). L’IPA non signé a été téléchargé dans
+[51677497304](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51677497304)
+est vert (Linux et macOS), test fumée stéréo compris. L’IPA non signé a été téléchargé dans
 `AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa` ; sa signature et l’essai
 dans AUM restent à faire. Le runner macOS est `macos-15-intel` (Xcode 16.4).
 

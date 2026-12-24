@@ -52,18 +52,25 @@ Date de ce relevé : 25 décembre 2026.
   Objective-C++ `aumu` sans vue, `Info.plist` sans interface, cible iOS 15,
   projet XcodeGen, workflow macOS qui produit un IPA non signé.
 - **Compilation CI réussie** : workflow
-  [51674090252](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51674090252),
-  travail Linux et travail macOS verts, à partir du commit `696c854`.
+  [51677497304](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51677497304),
+  travail Linux et travail macOS verts, à partir du commit `428b9e1`.
   Le build macOS a tourné sur `macos-15-intel` avec Xcode 16.4 et le SDK
   iPhoneOS 18.5, cible de déploiement iOS 15, architecture arm64.
 - **IPA non signé produit** : `TambourAU-phase0-essai-A-unsigned.ipa`,
-  43 193 octets, SHA-256
-  `3926e8ab727d01996b43e7000d3d7179735769366f8730bf49e70292afb0e4c7`.
+  43 164 octets, SHA-256
+  `f1e9530f2bf848812d57ed39fc93e338661916b063f1aa6ba7b6013594d89aaf`.
   L’archive contient `Payload/TambourAU.app/` et
   `Payload/TambourAU.app/PlugIns/TambourAUExtension.appex/`. Les deux
   `Info.plist` compilés portent les bundle IDs
   `com.y2f6wttndr.tambour.dev` et `...dev.extension`, et l’extension déclare
   `TMBR` / `tsin` / `aumu`, `com.apple.AudioUnit`, `AudioUnitFactory`.
+- **Test fumée macOS de la classe AU** : `TambourSineAudioUnit` est instanciée
+  sans hôte, avec 0 entrée et 1 bus de sortie stéréo, allouée puis rendue sur
+  deux blocs de 128 trames. Les deux canaux suivent la formule
+  `0,1 × sin(2π × 440 × n / 48000)` avec une erreur maximale de
+  `3,7 × 10⁻⁹`. Ce test a révélé puis fait corriger un bug de phase : la
+  première version avançait la phase une fois par tampon non entrelacé, donc
+  le canal droit jouait un bloc plus tard. Le test ne remplace pas AUM.
 - L’installation a abouti : l’application s’est ouverte et le benchmark a été
   exécuté sur iPad 8 sous iPadOS 26.7.4. **À compléter :** présence dans AUM,
   écoute du sinus et format 0 entrée / 2 sorties. Une copie de l’IPA est dans
