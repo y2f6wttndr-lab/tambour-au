@@ -456,6 +456,8 @@
         sampleRate: SR, seed: SEED,
         repeatabilityToleranceDbfs: -80,
         allRepeatableWithin80Dbfs: allRepeatable,
+        repeatabilityGateCases: ['fullmix/standard-fm', 'native/drive', 'native/bbd', 'native/reverb', 'native/tranche'],
+        standardReferenceExcludedFromGate: 'fullmix/standard',
         browserUserAgent: navigator.userAgent,
         pageUrl: location.href,
         interleaving: 'little-endian Float32; stéréo L,R entrelacé; 48000 Hz',
@@ -473,7 +475,7 @@
       downloadLink.style.display = 'inline-block';
       downloadLink.textContent = 'Télécharger le ZIP (' + (zipBytes.length / 1048576).toFixed(1) + ' Mo)';
       window.__lastCapture = { manifest, bytes: zipBytes, zipBuffer };
-      log(allRepeatable ? '\nTERMINÉ — tous les cas sont reproductibles à mieux que −80 dBFS (éventuellement avec un écart de quelques ulps).' :
+      log(allRepeatable ? '\nTERMINÉ — tous les cas de comparaison sont reproductibles à mieux que −80 dBFS (éventuellement avec un écart de quelques ulps).' :
           '\nTERMINÉ avec au moins un écart entre deux rendus : signale-le.', allRepeatable ? 'ok' : 'bad');
       log('Appuie sur le bouton vert pour enregistrer le ZIP dans Fichiers.');
       runBtn.disabled = false;
