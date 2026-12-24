@@ -34,9 +34,11 @@ appareil=iPad11,6 modele=iPad ios=26.7.4 coeurs=6 memoire=3095265280 octets
 - Les deux sommes de contrôle sont identiques à celles des exécutions locales
   et de la CI (`c28f5828ff48a2c3` pour FM, `d8a7748dbacd998c` pour `fold`).
 
-## Ce qui reste à acquérir
+## Validation et réserve
 
-- La présence de **TAMBOUR AU: Sinus d’essai** dans AUM.
-- L’écoute du sinus 440 Hz et la confirmation du format 0 entrée / 2 sorties.
-- Si possible, une mesure sur l’iPad 7 de référence ; à défaut, la cible
-  iPad 7 reste marquée non mesurée dans le rapport.
+- **Confirmé par le porteur du projet** : **TAMBOUR AU: Sinus d’essai** est
+  visible dans AUM et le sinus sort en stéréo (« OUI TOUT EST OK CA SORT EN
+  STEREO », 25 décembre 2026).
+- Le format 0 entrée / 2 sorties est vérifié par le test fumée macOS de la CI.
+- La cible iPad 7 n’est pas mesurée ; cette réserve est consignée dans le
+  rapport.

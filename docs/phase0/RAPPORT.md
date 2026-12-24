@@ -1,8 +1,9 @@
 # TAMBOUR → AUv3 — rapport de phase 0
 
-**État : EN COURS — CI Linux et macOS vertes, IPA installé et benchmark
-exécuté sur un iPad 8 (`iPad11,6`). La présence dans AUM et l’écoute du sinus
-restent à confirmer avant la décision de passage en phase 1.**
+**État : PHASE 0 CLÔTURÉE — les essais A et B réussissent. Le porteur du
+projet confirme que l’instrument sort en stéréo dans AUM. Réserve explicite :
+les mesures de charge portent sur un iPad 8 (`iPad11,6`), pas sur l’iPad 7
+cible. Aucun portage en masse n’a été commencé.**
 
 Référence : commit `c054e6a1c1bdc4419f8f45d66a6e67fcfb5d166e`.  
 Date de ce relevé : 25 décembre 2026.
@@ -71,10 +72,13 @@ Date de ce relevé : 25 décembre 2026.
   `3,7 × 10⁻⁹`. Ce test a révélé puis fait corriger un bug de phase : la
   première version avançait la phase une fois par tampon non entrelacé, donc
   le canal droit jouait un bloc plus tard. Le test ne remplace pas AUM.
-- L’installation a abouti : l’application s’est ouverte et le benchmark a été
-  exécuté sur iPad 8 sous iPadOS 26.7.4. **À compléter :** présence dans AUM,
-  écoute du sinus et format 0 entrée / 2 sorties. Une copie de l’IPA est dans
-  `AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa`.
+- **Validation AUM et Sideloadly** : l’installation a abouti et le benchmark a
+  été exécuté sur iPad 8 sous iPadOS 26.7.4. Le porteur du projet confirme que
+  **TAMBOUR AU: Sinus d’essai** est visible dans AUM et que le sinus 440 Hz
+  sort en stéréo (« OUI TOUT EST OK CA SORT EN STEREO », 25 décembre 2026).
+  Le détail « 0 entrée / 2 sorties » n’est pas nécessairement affiché par AUM ;
+  le test fumée macOS ci-dessus le vérifie côté composant. Une copie de l’IPA
+  est dans `AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa`.
 
 ### 1.4 Essai B
 
@@ -90,9 +94,9 @@ Date de ce relevé : 25 décembre 2026.
   rendu de batterie, pas huit pistes avec leur graphe, leurs effets, leur
   polyphonie ni le séquenceur. Il ne démontre pas la tenue mémoire ni les
   craquements.
-- Critère de passage : les deux essais réussissent, puis validation du porteur
-  du projet. En l’état, l’essai B a une mesure exploitable sur iPad 8 ;
-  l’essai A dans AUM reste à confirmer.
+- **Critère de passage validé** : le porteur du projet valide les deux essais et
+  la sortie stéréo dans AUM. L’essai B fournit une mesure exploitable sur
+  iPad 8 ; l’iPad 7 cible n’est pas mesuré.
 
 ## 2. Risques principaux confirmés par l’audit
 
@@ -128,21 +132,24 @@ comprend pas un lot d’optimisation supplémentaire si la cible de charge n’e
 pas atteinte du premier coup. La mesure sur iPad 8 (6,532 % extrapolés) ne
 remet pas en cause le chiffrage, mais l’iPad 7 cible n’est pas mesuré.
 
-## 4. Décisions demandées pour clore la phase 0
+## 4. Validations et choix par défaut
 
-- Résultat de l’essai A dans AUM et de l’installation Sideloadly.
-- Mesures complémentaires sur l’iPad 7 cible si un tel appareil est disponible
-  (la mesure actuelle porte sur un iPad 8).
-- Validation ou ajustement des choix par défaut : module échantillons en v1.1,
-  sorties séparées hors v1, licence GPL-3.0 maintenue, nom/identifiant
-  définitifs laissés ouverts jusqu’à la phase 5.
+- **Validé** : compilation CI, installation Sideloadly, présence de
+  l’instrument dans AUM et audition du sinus stéréo.
+- **Validé sous réserve** : essai B sur iPad 8. Aucune mesure sur l’iPad 7
+  cible n’a été faite ; une mesure complémentaire reste possible si un tel
+  appareil est disponible.
+- **Propositions par défaut, non remises en cause** : module échantillons en
+  v1.1, sorties séparées hors v1, licence GPL-3.0 maintenue, nom et identifiant
+  définitifs laissés ouverts jusqu’à la phase 5. Elles restent à confirmer aux
+  phases indiquées dans le plan.
 
 ## 5. Conclusion
 
-**En attente de la confirmation AUM.** Les preuves locales, la CI et le
-benchmark iPad 8 établissent la faisabilité du socle, la possibilité d’un
-portage exact des deux briques choisies, la production d’un paquet iOS compilé
-et une première mesure de charge sur appareil. Il reste à confirmer que
-l’extension est bien découverte par AUM et que le sinus 440 Hz y est audible ;
-la cible iPad 7 n’est pas mesurée. Ne pas commencer le portage en masse avant
-le rapport final et le feu vert suivant.
+**Phase 0 clôturée, avec la réserve iPad 7.** Le socle est faisable, les deux
+briques limitées sont transposées exactement, l’IPA compilé s’installe, AUM
+découvre l’extension et le rendu stéréo est confirmé. La mesure de charge sur
+iPad 8 (6,532 % extrapolés à huit pistes FM, avant graphe et effets) est
+encourageante mais ne remplace pas une mesure sur l’iPad 7 cible ni le profil
+du moteur complet. **Aucun portage en masse n’a été commencé ; la phase 1
+attend le feu vert du porteur du projet.**

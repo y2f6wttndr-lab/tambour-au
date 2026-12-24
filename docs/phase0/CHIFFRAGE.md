@@ -1,6 +1,6 @@
 # Phase 0 — chiffrage détaillé proposé
 
-**Chiffrage préliminaire, à confronter aux essais restants et à l’iPad 7 cible.**
+**Chiffrage préliminaire établi en phase 0, avant le portage du moteur.**
 Unité : jour-ingénieur (8 h), un développeur senior à temps plein.
 
 ## Hypothèses
@@ -67,5 +67,6 @@ engagement calendaire.
 4. Ajout en v1 d’un élément reporté (échantillons, sorties séparées,
    interface).
 
-Le chiffrage sera figé dans le rapport final de phase 0 après réception des
-mesures CI/iPad, sans que ces résultats modifient à eux seuls le périmètre.
+La fourchette est reprise dans le rapport final de phase 0. La réserve iPad 7
+et l’absence de mesure sur le moteur complet laissent une incertitude sur le
+lot d’optimisation, qui ne fait pas partie de la fourchette.

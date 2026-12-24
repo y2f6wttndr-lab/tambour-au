@@ -24,10 +24,11 @@ Le projet Xcode n’est pas versionné : il est généré par XcodeGen depuis
 **État du 25 décembre 2026 :** le workflow
 [51677497304](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51677497304)
 est vert (Linux et macOS), test fumée stéréo compris. L’IPA non signé a été téléchargé dans
-`AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa` ; sa signature et l’essai
-dans AUM restent à faire. Le runner macOS est `macos-15-intel` (Xcode 16.4).
+`AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa`. Le porteur du projet a
+confirmé l’installation Sideloadly, la présence de l’instrument dans AUM et la
+sortie stéréo du sinus. Le runner macOS est `macos-15-intel` (Xcode 16.4).
 
-## Mode opératoire (à faire par le porteur du projet)
+## Mode opératoire (reproductibilité)
 
 1. Pousser le dépôt sur GitHub (`main`). Le workflow « Phase 0 — cœur portable
    et essai A » démarre sur un push ou manuellement.
