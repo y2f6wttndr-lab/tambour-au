@@ -18,7 +18,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          # Version qui a produit golden/phase1 (V8 26.15.1) : les fonctions
+          # transcendantes peuvent différer d'un ULP entre versions de V8.
+          node-version: "26.15.1"
 
       - name: Vérifier que deux rendus de référence sont identiques
         shell: bash
