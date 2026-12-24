@@ -19,7 +19,13 @@ embarquée, IPA non signé, signature Sideloadly, découverte et rendu dans AUM.
 Le projet Xcode n’est pas versionné : il est généré par XcodeGen depuis
 [`project.yml`](../project.yml). Le workflow
 [`phase0-ci.yml`](../.github/workflows/phase0-ci.yml) s’en charge sur
-`macos-latest` et publie l’IPA en artéfact.
+`macos-15-intel` et publie l’IPA en artéfact.
+
+**État du 25 décembre 2026 :** le workflow
+[51674090252](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51674090252)
+est vert (Linux et macOS). L’IPA non signé a été téléchargé dans
+`AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa` ; sa signature et l’essai
+dans AUM restent à faire. Le runner macOS est `macos-15-intel` (Xcode 16.4).
 
 ## Mode opératoire (à faire par le porteur du projet)
 

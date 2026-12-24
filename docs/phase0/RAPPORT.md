@@ -1,7 +1,8 @@
 # TAMBOUR → AUv3 — rapport de phase 0
 
-**État : EN COURS — les mesures iPad et le résultat du workflow iOS doivent
-encore être renseignés avant la décision de passage en phase 1.**
+**État : EN COURS — CI Linux et macOS vertes, IPA non signé produit.
+La validation Sideloadly/AUM et les mesures iPad restent à faire avant la
+décision de passage en phase 1.**
 
 Référence : commit `c054e6a1c1bdc4419f8f45d66a6e67fcfb5d166e`.  
 Date de ce relevé : 25 décembre 2026.
@@ -31,8 +32,12 @@ Date de ce relevé : 25 décembre 2026.
 - **Les ports C++17 des deux essais sont exacts bit pour bit face aux
   références JS** sur le poste de développement (Windows x86-64, Zig 0.17.1 /
   Clang 22.1.8, `-O2`). L’écart RMS est nul sur les 48 000 trames FM et les
-  40 606 trames batterie. Il faudra refaire cette comparaison sur Linux en CI
-  pour confirmer que le résultat ne dépend pas du compilateur.
+  40 606 trames batterie.
+- **La CI Linux a confirmé** la régénération déterministe des deux références
+  et les deux tests de comparaison (`ctest`, commit `696c854`). Le benchmark
+  Linux mesure 0,658 % d’un cœur par piste FM (5,266 % pour 8 pistes
+  extrapolées) et 4,906 ms pour générer le tampon batterie `fold` de 0,846 s.
+  C’est un x86 partagé de CI, pas l’iPad.
 - Limites explicites de ces deux ports : réglages par défaut et note tenue
   uniquement ; pas de changement de paramètre en cours de note, ni polyphonie
   multiple, ni modulation, ni voix `acid`, `bassline`, `tts`, `acoustique`,
@@ -46,8 +51,22 @@ Date de ce relevé : 25 décembre 2026.
 - Le projet est prêt : application hôte SwiftUI minimale, extension AUv3
   Objective-C++ `aumu` sans vue, `Info.plist` sans interface, cible iOS 15,
   projet XcodeGen, workflow macOS qui produit un IPA non signé.
-- **À compléter :** résultat du workflow, téléchargement de l’IPA, signature
-  Sideloadly, présence dans AUM, écoute du sinus, modèle d’iPad et version iOS.
+- **Compilation CI réussie** : workflow
+  [51674090252](https://github.com/y2f6wttndr-lab/tambour-au/actions/runs/51674090252),
+  travail Linux et travail macOS verts, à partir du commit `696c854`.
+  Le build macOS a tourné sur `macos-15-intel` avec Xcode 16.4 et le SDK
+  iPhoneOS 18.5, cible de déploiement iOS 15, architecture arm64.
+- **IPA non signé produit** : `TambourAU-phase0-essai-A-unsigned.ipa`,
+  43 193 octets, SHA-256
+  `3926e8ab727d01996b43e7000d3d7179735769366f8730bf49e70292afb0e4c7`.
+  L’archive contient `Payload/TambourAU.app/` et
+  `Payload/TambourAU.app/PlugIns/TambourAUExtension.appex/`. Les deux
+  `Info.plist` compilés portent les bundle IDs
+  `com.y2f6wttndr.tambour.dev` et `...dev.extension`, et l’extension déclare
+  `TMBR` / `tsin` / `aumu`, `com.apple.AudioUnit`, `AudioUnitFactory`.
+- **À compléter :** signature Sideloadly, présence dans AUM, écoute du sinus,
+  modèle d’iPad et version d’iOS. Une copie de l’IPA est dans
+  `AUv3/dist/TambourAU-phase0-essai-A-unsigned.ipa`.
 
 ### 1.4 Essai B
 
@@ -100,7 +119,9 @@ charge n’est pas atteinte du premier coup.
 
 ## 5. Conclusion
 
-**En attente.** Les preuves locales établissent la faisabilité du socle et la
-possibilité d’un portage exact des deux briques choisies, mais pas encore la
-chaîne Apple/iPad ni la charge réelle. Ne pas commencer le portage en masse
-avant le rapport complété et le feu vert suivant.
+**En attente de l’iPad et d’AUM.** Les preuves locales et la CI établissent la
+faisabilité du socle, la possibilité d’un portage exact des deux briques
+choisies et la production d’un paquet iOS compilé. Elles ne remplacent ni
+l’installation Sideloadly, ni la découverte AUM, ni la mesure de charge sur
+appareil. Ne pas commencer le portage en masse avant le rapport complété et le
+feu vert suivant.

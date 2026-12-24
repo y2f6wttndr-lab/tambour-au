@@ -33,7 +33,9 @@ l'App Store n'est décidée à ce stade.
 
 ## État
 
-La phase 0 est en cours. Sont déjà présents :
+La phase 0 est en cours : la compilation CI Linux et macOS est verte et l’IPA
+non signé est produit. La validation Sideloadly/AUM et les mesures iPad restent
+à acquérir. Sont déjà présents :
 
 - l’audit classé des 103 fichiers et la matrice des dépendances ;
 - le harnais Node, les signaux de référence `fm` et batterie `fold`, tous deux
