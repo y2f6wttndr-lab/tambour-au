@@ -70,6 +70,17 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | tail -n 20
 
+      - name: Test fumée macOS de la classe AUv3 (hors hôte)
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang++ -std=c++17 -fobjc-arc -fmodules \
+            -framework Foundation -framework AudioToolbox -framework AVFoundation \
+            -Iau/Extension \
+            au/Extension/SineAudioUnit.mm au/Tests/SineAudioUnitSmoke.mm \
+            -o "$RUNNER_TEMP/tambour-sine-smoke"
+          "$RUNNER_TEMP/tambour-sine-smoke"
+
       - name: Compiler le conteneur et l’extension AUv3 sans signature
         shell: bash
         run: |
