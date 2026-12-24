@@ -47,7 +47,9 @@ jobs:
 
   ios-sine:
     name: macOS — essai A (IPA non signé)
-    runs-on: macos-latest
+    # macos-latest (arm64) reste bloqué en file d'attente faute de capacité.
+    # L'image Intel macOS 15 fournit Xcode et reste disponible pour ce build.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
