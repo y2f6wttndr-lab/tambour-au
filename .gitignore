@@ -1,0 +1,16 @@
+# Sorties de compilation et de test
+/build/
+/derived/
+/golden/tmp/
+/harness/out/
+__pycache__/
+*.pyc
+*.xcuserstate
+xcuserdata/
+.DS_Store
+Thumbs.db
+
+# Fichiers locaux des outils Apple
+*.ipa
+*.dSYM/
+*.mobileprovision

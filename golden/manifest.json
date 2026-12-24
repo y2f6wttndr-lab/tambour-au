@@ -1,0 +1,57 @@
+{
+  "format": "tambour-au-reference-v1",
+  "referenceCommit": "c054e6a1c1bdc4419f8f45d66a6e67fcfb5d166e",
+  "sampleRate": 48000,
+  "seed": 1,
+  "interleaving": "little-endian Float32; stéréo L,R entrelacé pour fm; mono pour la batterie",
+  "deterministic": {
+    "sameSeedRerenderByteEqual": true
+  },
+  "signals": {
+    "fm": {
+      "file": "fm-default-48k-seed1.f32",
+      "note": 60,
+      "velocity": 1,
+      "heldSeconds": 1,
+      "frames": 48000,
+      "channels": 2,
+      "bytes": 384000,
+      "sha256": "117a788bcae3732a967cbe565d3e45e23b72f949fa71ec4afb061f2d38da1110",
+      "peak": 0.629709959,
+      "peakDbfs": -4.0172,
+      "rmsDbfs": -15.6619
+    },
+    "drum": {
+      "file": "fold-default-48k-seed1.f32",
+      "algorithmIndex": 0,
+      "algorithmId": "fold",
+      "algorithmName": "Fold drum",
+      "source": "defKit().v[0], note de base, quant=0",
+      "frames": 40606,
+      "channels": 1,
+      "bytes": 162424,
+      "sha256": "94e8cb38be88fb1a53768f169b251e9ea99a11005e49cbe7a68d841b4dc9bc8b",
+      "peak": 0.545258522,
+      "peakDbfs": -5.268,
+      "rmsDbfs": -16.4388,
+      "params": {
+        "algo": 0,
+        "mode": 0,
+        "tune": 0.2,
+        "decay": 0.4,
+        "p1": 0.25,
+        "p2": 0.55,
+        "click": 0.25,
+        "punch": 0.55,
+        "pcurve": 0.35,
+        "sat": 0.25,
+        "noise": 0,
+        "ndec": 0.3,
+        "ncol": 0.6,
+        "crush": 0,
+        "nt": 0,
+        "q": 0
+      }
+    }
+  }
+}

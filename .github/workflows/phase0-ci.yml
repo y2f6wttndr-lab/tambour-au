@@ -1,0 +1,104 @@
+name: Phase 0 — cœur portable et essai A
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-core:
+    name: Linux — références et cœur C++17
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Vérifier que deux rendus de référence sont identiques
+        shell: bash
+        run: |
+          set -euo pipefail
+          node harness/render-reference.js "$RUNNER_TEMP/tambour-reference"
+          cmp golden/fm-default-48k-seed1.f32 "$RUNNER_TEMP/tambour-reference/fm-default-48k-seed1.f32"
+          cmp golden/fold-default-48k-seed1.f32 "$RUNNER_TEMP/tambour-reference/fold-default-48k-seed1.f32"
+
+      - name: Configurer et compiler le cœur C++17
+        run: |
+          cmake -S core -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Comparer C++ et références JS
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Mesurer sur le runner Linux
+        run: ./build/phase0_bench | tee phase0-benchmark-linux.txt
+
+      - name: Conserver le résultat du benchmark Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-benchmark-linux
+          path: phase0-benchmark-linux.txt
+
+  ios-sine:
+    name: macOS — essai A (IPA non signé)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      - name: Afficher les versions Apple
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | tail -n 20
+
+      - name: Compiler le conteneur et l’extension AUv3 sans signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project TambourAU.xcodeproj \
+            -scheme TambourAU \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Vérifier que l’extension est embarquée
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/TambourAU.app
+          ls -la "$APP"
+          ls -la "$APP/PlugIns"
+          test -d "$APP/PlugIns/TambourAUExtension.appex"
+
+      - name: Empaqueter l’IPA non signé (Payload/TambourAU.app)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf Payload TambourAU-phase0-essai-A-unsigned.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/TambourAU.app Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload TambourAU-phase0-essai-A-unsigned.ipa
+          ls -lh TambourAU-phase0-essai-A-unsigned.ipa
+
+      - name: Publier l’IPA non signé
+        uses: actions/upload-artifact@v4
+        with:
+          name: TambourAU-phase0-essai-A-unsigned
+          path: TambourAU-phase0-essai-A-unsigned.ipa
+          if-no-files-found: error
